@@ -23,15 +23,53 @@ function session(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k
 function lang(){ return document.documentElement.lang === 'en' ? 'en' : 'he' }
 function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)) }
 
-/* מי שבחר "רק הכרחי": Google Analytics לא נטען. חייב לרוץ לפני שהדף טוען את GA. */
-if(local(CONSENT_KEY) === 'essential' && CFG.GA_ID){ window['ga-disable-' + CFG.GA_ID] = true }
-
-/* ---------- מקור ההגעה (utm_source), נשמר לכל הביקור ---------- */
 var params = null;
 try{ params = new URLSearchParams(location.search) }catch(e){}
-if(params && params.get('utm_source')){ session(SRC_KEY, params.get('utm_source').toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 40)) }
-var SRC_HE = {linkedin:'LinkedIn', google:'גוגל', meta:'אינסטגרם / פייסבוק', facebook:'פייסבוק', instagram:'אינסטגרם', outreach:'המייל שקיבלתי', email:'המייל שקיבלתי', vccafe:'VC Cafe', community:'הקהילה'};
-var SRC_EN = {linkedin:'LinkedIn', google:'Google', meta:'Instagram / Facebook', facebook:'Facebook', instagram:'Instagram', outreach:'your email', email:'your email', vccafe:'VC Cafe', community:'the community'};
+
+/* ---------- הביקורים של מתן לא נספרים ----------
+   פותחים פעם אחת בכל דפדפן ומכשיר: mtkvisuals.com/?mtk_me=1
+   מאותו רגע הדפדפן הזה לא נספר ב-Google Analytics, לא טוען קודי פרסום ולא שולח המרות.
+   mtkvisuals.com/?mtk_me=0 מבטל. */
+var ME_KEY = 'mtk-me', meNotice = '';
+if(params && params.has('mtk_me')){
+  if(params.get('mtk_me') === '0'){ try{ localStorage.removeItem(ME_KEY) }catch(e){} meNotice = 'off' }
+  else { local(ME_KEY, '1'); meNotice = 'on' }
+  try{ params.delete('mtk_me'); var q = params.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash) }catch(e){}
+}
+var IS_ME = local(ME_KEY) === '1';
+
+/* מי שבחר "רק הכרחי", או מתן עצמו: Google Analytics לא נטען. חייב לרוץ לפני שהדף טוען את GA. */
+if((IS_ME || local(CONSENT_KEY) === 'essential') && CFG.GA_ID){ window['ga-disable-' + CFG.GA_ID] = true }
+
+/* ---------- מקור ההגעה, נשמר לכל הביקור ----------
+   1. utm_source בקישור (מודעות, מיילים, קישורים מתויגים) גובר על הכול.
+   2. בלי תיוג: מזהה הקליק שהרשת מוסיפה לבד (gclid של גוגל, li_fat_id של לינקדאין, fbclid של פייסבוק ואינסטגרם).
+   3. בלי שניהם: האתר שממנו הגיעו (חיפוש בגוגל, פוסט בלינקדאין, אתר אחר). לא דורס מקור שכבר נשמר בביקור. */
+var SELF_HOST = /(^|\.)mtkvisuals\.com$|^matankt-creator\.github\.io$|^localhost$|^127\.0\.0\.1$/;
+function cleanSrc(v){ return String(v).toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 40) }
+function detectSource(){
+  var p = params;
+  if(p && p.get('utm_source')) return {key: cleanSrc(p.get('utm_source')), strong: true};
+  if(p && (p.get('gclid') || p.get('gbraid') || p.get('wbraid'))) return {key: 'google', strong: true};
+  if(p && p.get('li_fat_id')) return {key: 'linkedin', strong: true};
+  if(p && p.get('fbclid')) return {key: 'meta', strong: true};
+  var host = '';
+  try{ host = document.referrer ? new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, '') : '' }catch(e){}
+  if(!host || SELF_HOST.test(host)) return null;
+  if(/^mail\.google\.com$|(^|\.)outlook\.(com|live\.com|office\.com)$|^mail\./.test(host)) return {key: 'email'};
+  if(/(^|\.)google\.[a-z.]+$/.test(host)) return {key: 'google_search'};
+  if(/(^|\.)(bing\.com|duckduckgo\.com|yahoo\.com)$/.test(host)) return {key: 'search'};
+  if(/(^|\.)linkedin\.com$|^lnkd\.in$/.test(host)) return {key: 'linkedin_organic'};
+  if(/(^|\.)instagram\.com$/.test(host)) return {key: 'instagram'};
+  if(/(^|\.)facebook\.com$|^fb\.me$/.test(host)) return {key: 'facebook'};
+  if(/(^|\.)whatsapp\.com$|^wa\.me$/.test(host)) return {key: 'whatsapp'};
+  if(/(^|\.)youtube\.com$|^youtu\.be$/.test(host)) return {key: 'youtube'};
+  return {key: host.replace(/[^a-z0-9.\-]/g, '').slice(0, 60)};
+}
+var detected = detectSource();
+if(detected && (detected.strong || !session(SRC_KEY))) session(SRC_KEY, detected.key);
+var SRC_HE = {linkedin:'LinkedIn', linkedin_organic:'LinkedIn – אורגני', google:'מודעת גוגל', google_search:'חיפוש בגוגל', search:'חיפוש', meta:'אינסטגרם / פייסבוק', facebook:'פייסבוק', instagram:'אינסטגרם', whatsapp:'וואטסאפ', youtube:'יוטיוב', outreach:'המייל שקיבלתי', email:'המייל שקיבלתי', vccafe:'VC Cafe', community:'הקהילה'};
+var SRC_EN = {linkedin:'LinkedIn', linkedin_organic:'LinkedIn – organic', google:'a Google ad', google_search:'Google search', search:'search', meta:'Instagram / Facebook', facebook:'Facebook', instagram:'Instagram', whatsapp:'WhatsApp', youtube:'YouTube', outreach:'your email', email:'your email', vccafe:'VC Cafe', community:'the community'};
 function srcLabel(){ var s = session(SRC_KEY); if(!s) return ''; return (lang() === 'en' ? SRC_EN : SRC_HE)[s] || s }
 
 /* מוסיף להודעת הוואטסאפ המוכנה מאיפה הגיעו, כדי שגם פנייה בוואטסאפ תגיע עם מקור */
@@ -61,6 +99,7 @@ function setupBooking(){
 
 /* ---------- המרות ---------- */
 function fire(kind){
+  if(IS_ME) return;
   if(kind === 'booking'){ try{ if(window.gtag) window.gtag('event', 'book_call_click', {source: session(SRC_KEY) || 'direct'}) }catch(e){} }
   if(local(CONSENT_KEY) !== 'all') return;
   try{ if(window.fbq) window.fbq('track', kind === 'booking' ? 'Schedule' : 'Contact') }catch(e){}
@@ -78,7 +117,7 @@ document.addEventListener('click', function(e){
 var marketingLoaded = false;
 function addScript(src){ var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s) }
 function loadMarketing(){
-  if(marketingLoaded) return; marketingLoaded = true;
+  if(marketingLoaded || IS_ME) return; marketingLoaded = true;
   if(CFG.LINKEDIN_PARTNER_ID){
     window._linkedin_partner_id = CFG.LINKEDIN_PARTNER_ID;
     window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
@@ -131,9 +170,18 @@ function showBar(){
   document.documentElement.classList.add('mtk-consent-open');
 }
 
+/* הודעה קצרה למתן אחרי ?mtk_me=1 או ?mtk_me=0 */
+function showMeNotice(){
+  if(!meNotice) return;
+  var d = document.createElement('div'); d.className = 'mtk-me-note'; d.setAttribute('role', 'status'); d.dir = 'rtl';
+  d.textContent = meNotice === 'on' ? 'הדפדפן הזה מסומן כשלך: הביקורים ממנו לא נספרים באנליטיקס ובפרסום.' : 'הסימון בוטל: הביקורים מהדפדפן הזה נספרים שוב.';
+  d.style.cssText = 'position:fixed;z-index:9999;top:14px;left:50%;transform:translateX(-50%);max-width:92vw;background:#c6ff54;color:#0b1009;font:600 14px/1.5 Heebo,Arial,sans-serif;padding:10px 16px;border-radius:8px;box-shadow:0 8px 30px #0009;text-align:center';
+  document.body.appendChild(d); setTimeout(function(){ d.remove() }, 7000);
+}
+
 /* ---------- הפעלה ---------- */
 function start(){
-  setupBooking(); tagWhatsApp();
+  setupBooking(); tagWhatsApp(); showMeNotice();
   var c = local(CONSENT_KEY);
   if(!c) showBar();
   else if(c === 'all'){ if(document.readyState === 'complete') loadMarketing(); else addEventListener('load', loadMarketing) }

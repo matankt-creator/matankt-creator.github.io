@@ -74,3 +74,21 @@ html.mtk-consent-open .wa-fab{bottom:118px}
  .h4b .hero-content{margin-top:-70px}
  .h4b .cta{margin-top:12px}
 }
+
+/* ---------- שורת ההצעה מתחת לכותרת (יום צילום = חודש תוכן · ניסיון · מחיר) ---------- */
+.h4b .hero-proof{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-4px 0 20px;font-size:clamp(14px,1.15vw,17px);font-weight:700;line-height:1.45;color:var(--accent);animation:fadeUp .9s .6s var(--ease) both}
+.h4b .hero-proof i{font-style:normal;color:#ffffff59;font-weight:400}
+.h4b .hero-proof span{white-space:nowrap}
+/* ההבטחה בשורה משלה, והשאר בשורה שנייה: בלי נקודה מיותמת כשהשורה נשברת */
+.h4b .hero-proof span:first-child{flex-basis:100%;font-size:1.08em}
+.h4b .hero-proof i:first-of-type{display:none}
+@media (max-width:800px){
+ .h4b .hero-proof{font-size:13.5px;gap:2px 8px;margin:0 0 10px;animation:none!important}
+}
+@media (max-width:380px){
+ .h4b .hero-proof{font-size:12.5px}
+}
+
+/* ---------- פיילוט בכרטיס יום הצילום ---------- */
+.package .pkg-pilot{margin:4px 0 6px;padding:10px 12px;border-inline-start:3px solid var(--accent);background:#c6ff540f;color:#dfe6e1;font-size:13.5px;line-height:1.6;border-radius:4px;border-start-start-radius:0;border-end-start-radius:0}
+.exp-num{display:inline-block}
