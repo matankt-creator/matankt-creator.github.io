@@ -68,8 +68,8 @@ function detectSource(){
 }
 var detected = detectSource();
 if(detected && (detected.strong || !session(SRC_KEY))) session(SRC_KEY, detected.key);
-var SRC_HE = {linkedin:'LinkedIn', linkedin_organic:'LinkedIn – אורגני', google:'מודעת גוגל', google_search:'חיפוש בגוגל', search:'חיפוש', meta:'אינסטגרם / פייסבוק', facebook:'פייסבוק', instagram:'אינסטגרם', whatsapp:'וואטסאפ', youtube:'יוטיוב', card:'כרטיס ביקור', outreach:'המייל שקיבלתי', email:'המייל שקיבלתי', vccafe:'VC Cafe', community:'הקהילה'};
-var SRC_EN = {linkedin:'LinkedIn', linkedin_organic:'LinkedIn – organic', google:'a Google ad', google_search:'Google search', search:'search', meta:'Instagram / Facebook', facebook:'Facebook', instagram:'Instagram', whatsapp:'WhatsApp', youtube:'YouTube', card:'my business card', outreach:'your email', email:'your email', vccafe:'VC Cafe', community:'the community'};
+var SRC_HE = {linkedin:'LinkedIn', linkedin_organic:'LinkedIn – אורגני', google:'מודעת גוגל', google_search:'חיפוש בגוגל', search:'חיפוש', meta:'אינסטגרם / פייסבוק', facebook:'פייסבוק', instagram:'אינסטגרם', whatsapp:'וואטסאפ', youtube:'יוטיוב', card:'כרטיס ביקור', sticker:'המדבקה על המחשב', outreach:'המייל שקיבלתי', email:'המייל שקיבלתי', vccafe:'VC Cafe', community:'הקהילה'};
+var SRC_EN = {linkedin:'LinkedIn', linkedin_organic:'LinkedIn – organic', google:'a Google ad', google_search:'Google search', search:'search', meta:'Instagram / Facebook', facebook:'Facebook', instagram:'Instagram', whatsapp:'WhatsApp', youtube:'YouTube', card:'my business card', sticker:'the laptop sticker', outreach:'your email', email:'your email', vccafe:'VC Cafe', community:'the community'};
 function srcLabel(){ var s = session(SRC_KEY); if(!s) return ''; return (lang() === 'en' ? SRC_EN : SRC_HE)[s] || s }
 
 /* מוסיף להודעת הוואטסאפ המוכנה מאיפה הגיעו, כדי שגם פנייה בוואטסאפ תגיע עם מקור */
