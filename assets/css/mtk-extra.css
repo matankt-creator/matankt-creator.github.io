@@ -92,3 +92,6 @@ html.mtk-consent-open .wa-fab{bottom:118px}
 /* ---------- פיילוט בכרטיס יום הצילום ---------- */
 .package .pkg-pilot{margin:4px 0 6px;padding:10px 12px;border-inline-start:3px solid var(--accent);background:#c6ff540f;color:#dfe6e1;font-size:13.5px;line-height:1.6;border-radius:4px;border-start-start-radius:0;border-end-start-radius:0}
 .exp-num{display:inline-block}
+
+/* footer links stay visible on mobile (the header rule "nav a{display:none}" was hiding them) */
+@media(max-width:800px){.site-foot nav a{display:inline}}
